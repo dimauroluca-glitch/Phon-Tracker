@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phon Counter Pro</title>
+    <link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header minimalista e sportivo -->
+        <header>
+            <div class="logo-badge">🏊‍♂️ PRO</div>
+            <h1>Phon Tracker</h1>
+            <p class="subtitle">Monitoraggio badge piscina</p>
+        </header>
+
+        <main>
+            <!-- Card principale con anello di progresso visivo -->
+            <div class="main-card status-safe" id="statusCard">
+                <div class="progress-container">
+                    <svg class="progress-ring" width="160" height="160">
+                        <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.06)" stroke-width="10" fill="transparent" r="70" cx="80" cy="80"/>
+                        <circle class="progress-ring__bar" id="progressBar" stroke="#10b981" stroke-width="10" fill="transparent" r="70" cx="80" cy="80"/>
+                    </svg>
+                    <div class="counter-display">
+                        <span class="counter-number" id="phonCounter">0</span>
+                        <span class="counter-label">rimanenti</span>
+                    </div>
+                </div>
+                
+                <div class="alert-box">
+                    <p class="alert-message" id="alertMessage">Caricamento...</p>
+                </div>
+            </div>
+
+            <!-- Pulsanti d'azione rapidi e grandi per le dita -->
+            <div class="actions-layout">
+                <button class="action-btn btn-use" id="btnUse" aria-label="Usa un phon">
+                    <span class="btn-icon">💨</span>
+                    <span class="btn-text">Usa 1 Phon</span>
+                </button>
+                <button class="action-btn btn-refill" id="btnRefill" aria-label="Ricarica dieci ricariche">
+                    <span class="btn-icon">⚡</span>
+                    <span class="btn-text">Ricarica +10</span>
+                </button>
+            </div>
+
+            <!-- Pannello di gestione manuale con i nuovi pulsanti Più/Meno touch -->
+            <details class="settings-drawer">
+                <summary class="drawer-trigger">⚙️ Regolazione Precisa Badge</summary>
+                <div class="drawer-content">
+                    <div class="input-group">
+                        <button type="button" class="stepper-btn" id="btnManualMinus">−</button>
+                        <input type="number" id="manualInput" min="0" placeholder="0" pattern="[0-9]*" inputmode="numeric">
+                        <button type="button" class="stepper-btn" id="btnManualPlus">+</button>
+                        <button id="btnSaveManual">Salva</button>
+                    </div>
+                </div>
+            </details>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
