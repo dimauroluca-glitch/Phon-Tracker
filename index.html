@@ -2,70 +2,148 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Phon Counter Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#060911">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Phon Tracker Pro</title>
     <link rel="manifest" href="manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
     <link rel="stylesheet" href="style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
 </head>
 <body>
-    <div class="app-container">
-        <!-- Header minimalista e sportivo -->
-        <header>
-            <div class="logo-badge">🏊‍♂️ PRO</div>
-            <h1>Phon Tracker</h1>
-            <p class="subtitle">Monitoraggio badge piscina</p>
+    <div class="ambient-glow" id="ambientGlow"></div>
+
+    <div class="app-shell">
+        <!-- Barra superiore -->
+        <header class="top-bar">
+            <div class="brand-pill">
+                <span class="dot-live" id="statusDot"></span>
+                <span>POOL BADGE</span>
+            </div>
+            <div class="top-actions">
+                <button type="button" class="icon-pill" id="btnSoundToggle" aria-label="Attiva o disattiva suono">🔊</button>
+                <button type="button" class="icon-pill" id="btnOpenSettings" aria-label="Impostazioni e storico">⚙️</button>
+            </div>
         </header>
 
-        <main>
-            <!-- Card principale con anello di progresso visivo -->
-            <div class="main-card status-safe" id="statusCard">
+        <!-- Display centrale -->
+        <main class="hero-section">
+            <div class="main-card" id="statusCard">
+                <div class="card-inner-glow" id="cardInnerGlow"></div>
+                
                 <div class="progress-container">
-                    <svg class="progress-ring" width="160" height="160">
-                        <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.06)" stroke-width="10" fill="transparent" r="70" cx="80" cy="80"/>
-                        <circle class="progress-ring__bar" id="progressBar" stroke="#10b981" stroke-width="10" fill="transparent" r="70" cx="80" cy="80"/>
+                    <svg class="progress-ring" viewBox="0 0 210 210">
+                        <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.06)" stroke-width="13" fill="transparent" r="88" cx="105" cy="105"/>
+                        <circle class="progress-ring__bar" id="progressBar" stroke="#10b981" stroke-width="13" fill="transparent" r="88" cx="105" cy="105"/>
                     </svg>
                     <div class="counter-display">
                         <span class="counter-number" id="phonCounter">0</span>
-                        <span class="counter-label">rimanenti</span>
+                        <span class="counter-label">phon rimasti</span>
                     </div>
                 </div>
-                
+
                 <div class="alert-box">
                     <p class="alert-message" id="alertMessage">Caricamento...</p>
                 </div>
             </div>
 
-            <!-- Pulsanti d'azione rapidi e grandi per le dita -->
-            <div class="actions-layout">
-                <button class="action-btn btn-use" id="btnUse" aria-label="Usa un phon">
+            <div class="meta-pill" id="lastUsedText">Nessun utilizzo registrato</div>
+        </main>
+
+        <!-- Controlli nella zona pollice -->
+        <footer class="thumb-dock">
+            <button type="button" class="btn-primary-use" id="btnUse" aria-label="Usa un phon">
+                <span class="cooldown-fill" id="cooldownFill"></span>
+                <span class="btn-content">
                     <span class="btn-icon">💨</span>
-                    <span class="btn-text">Usa 1 Phon</span>
+                    <span class="btn-label" id="btnUseLabel">Usa 1 Phon</span>
+                </span>
+            </button>
+
+            <div class="refill-grid">
+                <button type="button" class="btn-refill" data-add="5">+5</button>
+                <button type="button" class="btn-refill btn-refill-featured" data-add="10">
+                    <span>⚡</span> Ricarica +10
                 </button>
-                <button class="action-btn btn-refill" id="btnRefill" aria-label="Ricarica dieci ricariche">
-                    <span class="btn-icon">⚡</span>
-                    <span class="btn-text">Ricarica +10</span>
-                </button>
+                <button type="button" class="btn-refill" data-add="20">+20</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bottom Sheet Impostazioni -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <section class="bottom-sheet" id="settingsSheet" aria-hidden="true">
+        <div class="sheet-drag-area" id="sheetDragArea">
+            <div class="sheet-handle"></div>
+        </div>
+        
+        <div class="sheet-header">
+            <h2>Gestione Badge</h2>
+            <button type="button" class="close-sheet-btn" id="btnCloseSettings">Fine</button>
+        </div>
+
+        <div class="sheet-body">
+            <!-- Correzione manuale con tastierino touch -->
+            <div class="sheet-block">
+                <label class="block-title">Correggi saldo sul badge</label>
+                <div class="stepper-display">
+                    <button type="button" class="step-btn" id="btnManualMinus" aria-label="Diminuisci">−</button>
+                    <div class="manual-readout" id="manualReadout">10</div>
+                    <button type="button" class="step-btn" id="btnManualPlus" aria-label="Aumenta">+</button>
+                </div>
+
+                <div class="numpad-grid">
+                    <button type="button" class="num-key" data-num="1">1</button>
+                    <button type="button" class="num-key" data-num="2">2</button>
+                    <button type="button" class="num-key" data-num="3">3</button>
+                    <button type="button" class="num-key" data-num="4">4</button>
+                    <button type="button" class="num-key" data-num="5">5</button>
+                    <button type="button" class="num-key" data-num="6">6</button>
+                    <button type="button" class="num-key" data-num="7">7</button>
+                    <button type="button" class="num-key" data-num="8">8</button>
+                    <button type="button" class="num-key" data-num="9">9</button>
+                    <button type="button" class="num-key num-key-clear" id="btnNumClear">C</button>
+                    <button type="button" class="num-key" data-num="0">0</button>
+                    <button type="button" class="num-key num-key-save" id="btnSaveManual">OK</button>
+                </div>
             </div>
 
-            <!-- Pannello di gestione manuale con i nuovi pulsanti Più/Meno touch -->
-            <details class="settings-drawer">
-                <summary class="drawer-trigger">⚙️ Regolazione Precisa Badge</summary>
-                <div class="drawer-content">
-                    <div class="input-group">
-                        <button type="button" class="stepper-btn" id="btnManualMinus">−</button>
-                        <input type="number" id="manualInput" min="0" placeholder="0" pattern="[0-9]*" inputmode="numeric">
-                        <button type="button" class="stepper-btn" id="btnManualPlus">+</button>
-                        <button id="btnSaveManual">Salva</button>
-                    </div>
+            <!-- Soglia avviso riserva -->
+            <div class="sheet-block">
+                <label class="block-title">Avviso riserva (sotto o uguale a)</label>
+                <div class="threshold-pills" id="thresholdPills">
+                    <button type="button" class="thresh-pill" data-val="2">2 phon</button>
+                    <button type="button" class="thresh-pill active" data-val="3">3 phon</button>
+                    <button type="button" class="thresh-pill" data-val="4">4 phon</button>
+                    <button type="button" class="thresh-pill" data-val="5">5 phon</button>
                 </div>
-            </details>
-        </main>
+            </div>
+
+            <!-- Storico movimenti -->
+            <div class="sheet-block">
+                <div class="history-top">
+                    <label class="block-title">Ultime operazioni</label>
+                    <button type="button" class="btn-clear-pill" id="btnClearHistory">
+                        <span>🗑️</span>
+                        <span>Cancella</span>
+                    </button>
+                </div>
+                <ul class="history-list" id="historyList"></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notifica Annulla -->
+    <div class="undo-toast" id="undoToast" role="status" aria-live="polite">
+        <span id="undoText">Scalato 1 phon</span>
+        <button type="button" id="btnUndo">Annulla</button>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
